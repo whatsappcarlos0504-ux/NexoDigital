@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexoDigital | Reclutamiento Psicométrico Digital</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+  <header class="navbar">
+    <div class="logo">
+      <a href="#" class="brand-link" onclick="return false;">
+        <img src="logo-nexodigital.png" alt="NexoDigital - Reclutamiento Psicométrico" class="brand-logo-img">
+      </a>
+    </div>
+    <div id="navUserControls" class="nav-user-controls hidden">
+      <span id="currentUserBadge" class="user-badge"></span>
+      <button class="btn-logout" onclick="logoutUser()">
+        <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
+      </button>
+    </div>
+  </header>
+  <main class="container">
+    <!-- =========================================================
+         VISTA 0: REGISTRO E INICIO DE SESIÓN
+    ========================================================== -->
+    <section id="authView" class="view-section active">
+      <div class="auth-wrapper">
+        <div class="card auth-card">
+          <div class="auth-header">
+            <h1>Acceso a NexoDigital</h1>
+            <p>Evaluación psicométrica, selección 100% digital y contratación ágil.</p>
+          </div>
+
+          <!-- SELECTOR DE ROL PARA ACCESO -->
+          <div class="auth-role-tabs">
+            <button type="button" id="authTabCandidate" class="auth-role-btn active" onclick="setAuthRole('candidate')">
+              <i class="fa-solid fa-user-tie"></i> Candidato
+            </button>
+            <button type="button" id="authTabCompany" class="auth-role-btn" onclick="setAuthRole('company')">
+              <i class="fa-solid fa-building"></i> Empresa
+            </button>
+          </div>
+
+          <!-- PESTAÑAS INICIAR SESIÓN / REGISTRARSE -->
+          <div class="auth-mode-tabs">
+            <button type="button" id="modeLoginBtn" class="mode-btn active" onclick="setAuthMode('login')">
+              Iniciar Sesión
+            </button>
+            <button type="button" id="modeRegisterBtn" class="mode-btn" onclick="setAuthMode('register')">
+              Crear Cuenta Nueva
+            </button>
+          </div>
+
+          <!-- FORMULARIO DE LOGIN -->
+          <form id="loginForm">
+            <div class="form-group">
+              <label for="loginEmail">Correo Electrónico</label>
+              <input type="email" id="loginEmail" required placeholder="correo@ejemplo.com">
+            </div>
+            <div class="form-group">
+              <label for="loginPassword">Contraseña</label>
+              <input type="password" id="loginPassword" required placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn-primary full-width">
+              <i class="fa-solid fa-right-to-bracket"></i> Entrar al Sistema
+            </button>
+          </form>
+
+          <!-- FORMULARIO DE REGISTRO -->
+          <form id="registerForm" class="hidden">
+            <div class="form-group">
+              <label id="registerNameLabel" for="registerName">Nombre Completo</label>
+              <input type="text" id="registerName" required placeholder="Ej. Valeria Ramírez">
+            </div>
+            <div id="companyExtraFields" class="hidden">
+              <div class="form-group">
+                <label for="registerCompanyName">Nombre Comercial de la Empresa</label>
+                <input type="text" id="registerCompanyName" placeholder="Ej. Soluciones del Valle S.A.">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="registerEmail">Correo Electrónico</label>
+              <input type="email" id="registerEmail" required placeholder="correo@ejemplo.com">
+            </div>
+            <div class="form-group">
+              <label for="registerPassword">Contraseña</label>
+              <input type="password" id="registerPassword" minlength="4" required placeholder="Mínimo 4 caracteres">
+            </div>
+            <button type="submit" class="btn-success full-width">
+              <i class="fa-solid fa-user-plus"></i> Registrar Cuenta
+            </button>
+          </form>
+
+          <!-- ACCESO RÁPIDO DE PRUEBA -->
+          <div class="demo-box">
+            <span>Cuentas de prueba rápidas:</span>
+            <div class="demo-actions">
+              <button type="button" class="btn-secondary demo-btn" onclick="quickDemoLogin('candidate')">
+                Demo Candidato
+              </button>
+              <button type="button" class="btn-secondary demo-btn" onclick="quickDemoLogin('company')">
+                Demo Empresa
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VISTA 1: MODO CANDIDATO
+    ========================================================== -->
+    <section id="candidateView" class="view-section active">
+      
+      <!-- BANNER DE ESTADO DEL CANDIDATO -->
+      <div class="hero-card">
+        <div>
+          <h1>Descubre tu potencial real y consigue empleo sin filas</h1>
+          <p>Completa nuestra evaluación psicométrica. El sistema detectará tus fortalezas y te conectará con empresas. Todo el proceso es en línea: solo acudirás presencialmente a entregar tus documentos al ser contratado.</p>
+        </div>
+        <div id="candidateProfileBadge" class="profile-status-box">
+          <span class="badge-label">Estado de Evaluación</span>
+          <strong id="profileResultTitle">Pendiente de Test</strong>
+          <small id="profileResultDesc">Realiza el test para desbloquear vacantes compatibles</small>
+        </div>
+      </div>
+
+      <!-- PESTAÑAS INTERNAS DEL CANDIDATO -->
+      <div class="sub-nav">
+        <button class="tab-btn active" onclick="switchCandidateTab('testTab', this)">
+          <i class="fa-solid fa-clipboard-question"></i> 1. Evaluación Psicométrica
+        </button>
+        <button class="tab-btn" onclick="switchCandidateTab('jobsTab', this)">
+          <i class="fa-solid fa-briefcase"></i> 2. Convocatorias Abiertas (<span id="jobsCount">0</span>)
+        </button>
+        <button class="tab-btn" onclick="switchCandidateTab('applicationsTab', this)">
+          <i class="fa-solid fa-file-signature"></i> 3. Mis Postulaciones (<span id="appsCount">0</span>)
+        </button>
+      </div>
+
+      <!-- SUB-VISTA A: TEST PSICOMÉTRICO -->
+      <div id="testTab" class="tab-content active">
+        <div class="card test-container">
+          <div class="card-header">
+            <h2><i class="fa-solid fa-microchip"></i> Evaluación de Aptitudes y Rasgos Laborales</h2>
+            <span class="pill-info">Duración estimada: 2 min</span>
+          </div>
+
+          <div class="form-group">
+            <label for="candidateNameInput">Tu Nombre Completo (para tu expediente digital):</label>
+            <input type="text" id="candidateNameInput" placeholder="Ej. Alejandro Mendoza" value="Alejandro Mendoza">
+          </div>
+
+          <form id="psychometricForm">
+            <div id="questionsContainer"></div>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">
+                <i class="fa-solid fa-chart-pie"></i> Analizar mi Perfil Psicométrico
+              </button>
+            </div>
+          </form>
+
+          <!-- RESULTADO DEL TEST (OCULTO HASTA COMPLETAR) -->
+          <div id="testResultsPanel" class="results-panel hidden">
+            <h3><i class="fa-solid fa-award"></i> Resultados de tu Evaluación</h3>
+            <p id="resultSummaryText"></p>
+            <div id="traitsBarsContainer" class="traits-grid"></div>
+            <button class="btn-success" onclick="goToJobsAfterTest()">
+              Ver Vacantes Compatibles <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VISTA B: CONVOCATORIAS DE EMPRESAS -->
+      <div id="jobsTab" class="tab-content">
+        <div id="noTestWarning" class="alert-warning">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <span>Aún no realizas tu test psicométrico. Puedes ver las convocatorias, pero necesitas completar la evaluación para postularte.</span>
+        </div>
+        <div id="jobsListContainer" class="cards-grid"></div>
+      </div>
+
+      <!-- SUB-VISTA C: SEGUIMIENTO Y PASE DE CONTRATACIÓN -->
+      <div id="applicationsTab" class="tab-content">
+        <div id="applicationsListContainer" class="applications-list"></div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================
+         VISTA 2: MODO EMPRESA (RECLUTAMIENTO Y SELECCIÓN)
+    ========================================================== -->
+    <section id="companyView" class="view-section">
+      
+      <div class="hero-card company-hero">
+        <div>
+          <h1>Portal Corporativo de Selección Digital</h1>
+          <p>Publica convocatorias basadas en perfiles psicométricos reales, evalúa candidatos en línea y emite citas de contratación únicamente para entrega de documentación oficial.</p>
+        </div>
+      </div>
+
+      <div class="company-layout">
+        <!-- COLUMNA IZQUIERDA: LANZAR CONVOCATORIA -->
+        <div class="card">
+          <h2><i class="fa-solid fa-plus-circle"></i> Lanzar Nueva Convocatoria</h2>
+          <form id="newJobForm">
+            <div class="form-group">
+              <label>Nombre de la Empresa</label>
+              <input type="text" id="jobCompany" required placeholder="Ej. TechNova México">
+            </div>
+            <div class="form-group">
+              <label>Título de la Vacante</label>
+              <input type="text" id="jobTitle" required placeholder="Ej. Analista de Datos Jr.">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Salario Mensual</label>
+                <input type="text" id="jobSalary" required placeholder="Ej. $18,000 MXN">
+              </div>
+              <div class="form-group">
+                <label>Modalidad</label>
+                <select id="jobModality">
+                  <option value="Remoto">100% Remoto</option>
+                  <option value="Híbrido">Híbrido</option>
+                  <option value="Presencial">Presencial</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Perfil Psicométrico Principal Requerido</label>
+              <select id="jobTargetTrait">
+                <option value="analitico">Pensamiento Analítico y Lógica</option>
+                <option value="liderazgo">Liderazgo y Toma de Decisiones</option>
+                <option value="creativo">Innovación y Resolución Creativa</option>
+                <option value="metodico">Organización y Atención al Detalle</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Dirección de Oficina (Solo para entrega de papeles al contratar)</label>
+              <input type="text" id="jobAddress" required placeholder="Ej. Av. Reforma 222, Piso 8">
+            </div>
+            <div class="form-group">
+              <label>Descripción breve del puesto</label>
+              <textarea id="jobDesc" rows="3" required placeholder="Responsabilidades clave..."></textarea>
+            </div>
+            <button type="submit" class="btn-primary full-width">
+              <i class="fa-solid fa-bullhorn"></i> Publicar Convocatoria
+            </button>
+          </form>
+        </div>
+
+        <!-- COLUMNA DERECHA: SELECCIÓN DE CANDIDATOS EN LÍNEA -->
+        <div class="card">
+          <div class="card-header">
+            <h2><i class="fa-solid fa-users-viewfinder"></i> Candidatos Postulados (Selección Online)</h2>
+          </div>
+          <p class="helper-text">Revisa los resultados psicométricos obtenidos por cada postulante y gestiona su avance sin entrevistas presenciales innecesarias.</p>
+          <div id="companyCandidatesList" class="candidates-admin-list"></div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- MODAL DE PASE DE CONTRATACIÓN (ENTREGA DE PAPELES) -->
+  <div id="hiringPassModal" class="modal hidden">
+    <div class="modal-content pass-card">
+      <button class="close-modal" onclick="closeModal()">&times;</button>
+      <div class="pass-header">
+        <i class="fa-solid fa-circle-check"></i>
+        <h2>¡CARTA DE SELECCIÓN Y PASE DE CONTRATACIÓN!</h2>
+        <p>Proceso digital aprobado satisfactoriamente</p>
+      </div>
+      <div id="passDetailsBody" class="pass-body"></div>
+      <div class="pass-footer">
+        <button class="btn-primary" onclick="window.print()">
+          <i class="fa-solid fa-print"></i> Imprimir / Guardar PDF
+        </button>
+        <button class="btn-secondary" onclick="closeModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
